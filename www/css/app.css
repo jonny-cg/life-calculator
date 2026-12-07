@@ -761,3 +761,16 @@ a { color: inherit; text-decoration: none; }
 /* 팝업(시트) 제목 줄을 위쪽 손잡이에서 띄움 */
 .sheet-head { height: 70px; padding-top: 14px; }
 .sheet-head::before { top: 8px; }
+
+/* 속도: 시간 입력 (숫자+단위 알약) */
+.time-fields { gap: 8px; }
+.time-fields .tf { flex: 1; display: flex; align-items: baseline; justify-content: flex-end; gap: 3px; background: var(--fill); border-radius: 12px; padding: 7px 12px; cursor: text; transition: box-shadow .15s, background .15s; min-width: 0; }
+.time-fields .tf:focus-within { background: var(--card); box-shadow: 0 0 0 2px var(--bc, var(--accent)); }
+.time-fields .tf input { width: 100% !important; min-width: 0; background: transparent !important; border: 0; outline: 0; padding: 0 !important; text-align: right; font-size: 20px !important; font-weight: 700; border-radius: 0; }
+.time-fields .tf span { font-size: 12.5px; color: var(--text-2); font-weight: 500; margin: 0; flex: none; }
+.dts-block .time-fields { justify-content: stretch; width: 100%; }
+/* 작은 단위 선택(km/m) */
+.seg.mini { flex: none; width: 84px; margin-left: 8px; padding: 2px; border-radius: 9px; }
+.seg.mini button { height: 26px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.seg.mini button.on { color: var(--bc, var(--text)); }
+.seg.mini .seg-thumb { border-radius: 7px; }

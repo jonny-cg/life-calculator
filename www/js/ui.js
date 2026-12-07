@@ -236,12 +236,14 @@
       nav.querySelector('.nav-right').appendChild(ib);
     }
     // 입력값 초기화 버튼 (이 화면에서 쓰는 저장값을 지우고 다시 그림)
-    const reset = el('<button class="nav-btn icon-only" data-reset-inputs aria-label="입력값 초기화" title="입력값 초기화">' + LC.icon('reset', { sw: 2.1 }) + '</button>');
+    const reset = el('<button class="nav-btn icon-only" data-reset-inputs aria-label="입력값 삭제" title="입력값 삭제">' + LC.icon('reset', { sw: 2.1 }) + '</button>');
     reset.onclick = async () => {
-      if (!(await confirmDialog('이 화면의 입력값을 처음 상태로 되돌릴까요?', '초기화'))) return;
+      if (!(await confirmDialog('새로운 계산을 위하여 입력값들을 지우시겠습니까?', '입력값 삭제', true))) return;
       activeStates.forEach(k => LC.store.remove(k));
-      toast('입력값을 초기화했어요');
+      clearing = true;                 // 다시 그릴 때 입력칸을 빈칸으로
       if (LC.rerender) LC.rerender();
+      clearing = false;
+      toast('입력값을 지웠어요');
     };
     nav.querySelector('.nav-right').appendChild(reset);
     if (def.refreshable) {
@@ -260,13 +262,30 @@
     return b;
   }
 
-  const activeStates = []; // 현재 도구 화면이 사용하는 저장 키 (초기화 버튼용)
+  const activeStates = []; // 현재 도구 화면이 사용하는 저장 키 (입력값 삭제 버튼용)
+  let clearing = false;
+  // 기본값에서 '입력값'만 비운 상태 (단위·방식 같은 선택 옵션과 keepKeys 는 유지)
+  function blankOf(defaults, keep) {
+    const o = {};
+    Object.keys(defaults).forEach(k => {
+      const v = defaults[k];
+      if (keep.includes(k)) o[k] = v;
+      else if (typeof v === 'number') o[k] = '';
+      else if (typeof v === 'string' && /^-?[\d.]+$|^\d{4}-\d{2}-\d{2}$/.test(v)) o[k] = '';
+      else if (Array.isArray(v)) o[k] = [];
+      else if (v && typeof v === 'object' && 'h' in v && 'm' in v) o[k] = { h: 0, m: 0, s: 0 };
+      else o[k] = v;
+    });
+    return o;
+  }
   // 화면별 입력값 기억 (앱을 다시 열어도 마지막 입력 유지)
   // resetKeys: 화면에 들어올 때마다 기본값으로 되돌릴 항목 (상단 탭 버튼 등)
-  function toolState(id, defaults, resetKeys) {
+  // keepKeys: 입력값 삭제 때도 지우지 않을 항목 (예: 세율처럼 기준값 성격)
+  function toolState(id, defaults, resetKeys, keepKeys) {
     const key = 'state.' + id;
     if (!activeStates.includes(key)) activeStates.push(key);
-    const state = Object.assign({}, defaults, LC.store.get(key, {}));
+    const base = clearing ? blankOf(defaults, (resetKeys || []).concat(keepKeys || [])) : defaults;
+    const state = Object.assign({}, base, LC.store.get(key, {}));
     (resetKeys || []).forEach(k => { state[k] = defaults[k]; });
     state.save = () => {
       const copy = Object.assign({}, state); delete copy.save;

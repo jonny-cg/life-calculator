@@ -29,10 +29,10 @@
     const withSec = !(opts && opts.seconds === false);
     const t = st[key] || { h: 0, m: 0, s: 0 };
     if (!withSec) t.s = 0;
+    // 숫자 + 단위를 한 칸(알약 모양)으로 묶은 입력 — 칸 어디를 눌러도 입력됨
+    const cell = (k, unit, max) => '<label class="tf"><input data-k="' + k + '" inputmode="numeric" maxlength="' + max + '" aria-label="' + unit + '"/><span>' + unit + '</span></label>';
     const row = ui.el('<div class="row"><span class="row-label">' + ui.esc(label) + '</span><div class="time-fields' + (withSec ? '' : ' no-sec') + '">' +
-      '<input data-k="h" inputmode="numeric" maxlength="3" aria-label="시간"/><span>시간</span>' +
-      '<input data-k="m" inputmode="numeric" maxlength="2" aria-label="분"/><span>분</span>' +
-      (withSec ? '<input data-k="s" inputmode="numeric" maxlength="2" aria-label="초"/><span>초</span>' : '') + '</div></div>');
+      cell('h', '시간', 3) + cell('m', '분', 2) + (withSec ? cell('s', '초', 2) : '') + '</div></div>');
     row.querySelectorAll('input').forEach(inp => {
       inp.value = t[inp.dataset.k] ? t[inp.dataset.k] : '';
       inp.placeholder = '0';
@@ -76,7 +76,7 @@
       const fromKm = v => pst.distUnit === 'm' ? v * 1000 : v;
       const U = () => F.SPEED_UNITS.find(u => u.id === pst.unit) || F.SPEED_UNITS[0];
 
-      page.appendChild(ui.el('<div class="section-head" style="margin:15px 4px 6px"><span style="font-size:13px">속도만 입력하면 단위 변환, 두 가지를 입력하면 나머지 하나가 <b style="color:var(--accent)">자동 계산</b>돼요</span><button type="button" class="link-btn" data-reset style="flex:none;margin-left:10px">초기화</button></div>'));
+      page.appendChild(ui.el('<div class="section-head" style="margin:15px 4px 6px"><span style="font-size:13px">속도만 입력하면 단위 변환, 두 가지를 입력하면 나머지 하나가 <b style="color:var(--accent)">자동 계산</b>돼요</span></div>'));
 
       const distRow = ui.numberRow({ label: '', value: pst.dist, placeholder: '-', decimals: 4, maxDigits: 7, onChange: v => { pst.dist = isNaN(v) ? '' : v; touch('dist', !isNaN(v) && v > 0); } });
       // 거리 단위 km / m
@@ -86,7 +86,7 @@
         if (km > 0) { pst.dist = F.fix(Math.round(fromKm(km) * 1000) / 1000); distRow.input.setNumber(pst.dist); }
         pst.save(); calc();
       });
-      distSeg.style.cssText = 'flex:none;width:96px;margin-left:6px';
+      distSeg.classList.add('mini');
       distRow.querySelector('.field').appendChild(distSeg);
       const chips = ui.chips(DIST_CHIPS, v => { pst.dist = F.fix(fromKm(v)); distRow.input.setNumber(pst.dist); touch('dist', true); });
       const timeRow = LC.timeRow('', pst, 'time', () => touch('time', timeRow.seconds() > 0));
@@ -136,10 +136,6 @@
         if (filled) pst.order.unshift(key);
         pst.save(); calc();
       }
-      page.querySelector('[data-reset]').onclick = () => {
-        pst.dist = ''; pst.speed = ''; pst.time = { h: 0, m: 0, s: 0 }; pst.order = []; pst.save();
-        distRow.input.setNumber(''); speedRow.input.setNumber(''); timeRow.setSeconds(0); calc();
-      };
 
       function convList(kmh) {
         return '<div class="section-title">단위 변환 · 눌러서 복사</div><div class="group">' +

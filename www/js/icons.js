@@ -30,7 +30,7 @@
     work: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17"/>',
     health: '<path d="M9.5 3.8h5v5.7h5.7v5h-5.7v5.7h-5v-5.7H3.8v-5h5.7z"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-    reset: '<path d="M8 20h12"/><path d="M5.3 14.6l9.3-9.3a2 2 0 0 1 2.8 0l2.3 2.3a2 2 0 0 1 0 2.8L12.4 17.7 10.1 20H7.7l-2.4-2.4a2 2 0 0 1 0-3z"/><path d="M9.6 10.4l5 5"/>',
+    reset: '<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="M9.8 9.8l4.4 4.4M14.2 9.8l-4.4 4.4"/>',
     doc: '<path d="M7 3.5h7l4.5 4.5v11A1.5 1.5 0 0 1 17 20.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h6"/>',
 
     tabCalc: '<rect x="5" y="2.5" width="14" height="19" rx="3"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path stroke-width="2.4" d="M8.6 13.4h.01M12 13.4h.01M15.4 13.4h.01M8.6 17.2h.01M12 17.2h.01M15.4 17.2h.01"/>',
