@@ -745,7 +745,7 @@ a { color: inherit; text-decoration: none; }
 .chips.one-line .chip { flex: none; }
 
 .fx-basis { font-size: 11.5px; color: var(--text-2); text-align: right; margin: 6px 6px 0; }
-.kr-amt { color: var(--text-2); font-size: 11.5px; margin-left: 4px; }
+.kr-amt { color: var(--text-2); font-size: 11.5px; margin-right: 4px; }
 
 /* 음력 화면 상단 오늘 카드 */
 .lunar-today { margin-top: 14px !important; }
@@ -757,3 +757,7 @@ a { color: inherit; text-decoration: none; }
 .lunar-res .result-label { font-size: 15px; color: var(--text); font-weight: 500; }
 .lunar-res .result-main { font-size: 26px !important; margin-top: 6px; }
 .lunar-res .result-sub { font-size: 15px; }
+
+/* 팝업(시트) 제목 줄을 위쪽 손잡이에서 띄움 */
+.sheet-head { height: 70px; padding-top: 14px; }
+.sheet-head::before { top: 8px; }

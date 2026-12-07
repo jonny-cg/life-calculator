@@ -46,6 +46,7 @@
     else LC.menu.mount(view, go);
   }
   window.addEventListener('hashchange', render);
+  LC.rerender = render;
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { navigatedInApp = false; }));
 
   /* ---------- 뒤로가기 (안드로이드 하드웨어 버튼) ----------

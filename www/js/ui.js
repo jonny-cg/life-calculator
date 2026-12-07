@@ -223,6 +223,7 @@
 
   /* ---------- 도구 화면 공통 틀 ---------- */
   function toolPage(def, ctx) {
+    activeStates.length = 0;
     const page = el('<div class="page push"></div>');
     const nav = el('<header class="navbar">' +
       '<button class="nav-btn" data-back>' + LC.icon('back', { sw: 2.4 }) + '메뉴</button>' +
@@ -234,6 +235,15 @@
       ib.onclick = () => def.info();
       nav.querySelector('.nav-right').appendChild(ib);
     }
+    // 입력값 초기화 버튼 (이 화면에서 쓰는 저장값을 지우고 다시 그림)
+    const reset = el('<button class="nav-btn icon-only" data-reset-inputs aria-label="입력값 초기화" title="입력값 초기화">' + LC.icon('reset', { sw: 2.1 }) + '</button>');
+    reset.onclick = async () => {
+      if (!(await confirmDialog('이 화면의 입력값을 처음 상태로 되돌릴까요?', '초기화'))) return;
+      activeStates.forEach(k => LC.store.remove(k));
+      toast('입력값을 초기화했어요');
+      if (LC.rerender) LC.rerender();
+    };
+    nav.querySelector('.nav-right').appendChild(reset);
     if (def.refreshable) {
       const rb = el('<button class="nav-btn icon-only" data-refresh aria-label="새로고침">' + LC.icon('refresh', { sw: 2.1 }) + '</button>');
       nav.querySelector('.nav-right').appendChild(rb);
@@ -250,10 +260,12 @@
     return b;
   }
 
+  const activeStates = []; // 현재 도구 화면이 사용하는 저장 키 (초기화 버튼용)
   // 화면별 입력값 기억 (앱을 다시 열어도 마지막 입력 유지)
   // resetKeys: 화면에 들어올 때마다 기본값으로 되돌릴 항목 (상단 탭 버튼 등)
   function toolState(id, defaults, resetKeys) {
     const key = 'state.' + id;
+    if (!activeStates.includes(key)) activeStates.push(key);
     const state = Object.assign({}, defaults, LC.store.get(key, {}));
     (resetKeys || []).forEach(k => { state[k] = defaults[k]; });
     state.save = () => {

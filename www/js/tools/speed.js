@@ -69,14 +69,27 @@
     info: info,
     render(page) {
       // order: 사용자가 직접 입력한(비어 있지 않은) 칸, 최근 입력 순
-      const pst = ui.toolState('speed3', { dist: '', time: { h: 0, m: 0, s: 0 }, speed: 100, unit: 'kmh', order: ['kmh'] });
+      // dist 는 화면에 보이는 단위(distUnit: 'km' | 'm') 기준 값
+      const pst = ui.toolState('speed3', { dist: '', distUnit: 'km', time: { h: 0, m: 0, s: 0 }, speed: 100, unit: 'kmh', order: ['kmh'] });
+      if (!pst.distUnit) pst.distUnit = 'km';
+      const toKm = v => pst.distUnit === 'm' ? v / 1000 : v;
+      const fromKm = v => pst.distUnit === 'm' ? v * 1000 : v;
       const U = () => F.SPEED_UNITS.find(u => u.id === pst.unit) || F.SPEED_UNITS[0];
 
       page.appendChild(ui.el('<div class="section-head" style="margin:15px 4px 6px"><span style="font-size:13px">속도만 입력하면 단위 변환, 두 가지를 입력하면 나머지 하나가 <b style="color:var(--accent)">자동 계산</b>돼요</span><button type="button" class="link-btn" data-reset style="flex:none;margin-left:10px">초기화</button></div>'));
 
-      const distRow = ui.numberRow({ label: '', unit: 'km', value: pst.dist, placeholder: '-', decimals: 4, maxDigits: 5, onChange: v => { pst.dist = isNaN(v) ? '' : v; touch('dist', !isNaN(v) && v > 0); } });
-      const chips = ui.chips(DIST_CHIPS, v => { pst.dist = v; distRow.input.setNumber(v); touch('dist', true); });
-      const timeRow = LC.timeRow('', pst, 'time', () => touch('time', timeRow.seconds() > 0), { seconds: false });
+      const distRow = ui.numberRow({ label: '', value: pst.dist, placeholder: '-', decimals: 4, maxDigits: 7, onChange: v => { pst.dist = isNaN(v) ? '' : v; touch('dist', !isNaN(v) && v > 0); } });
+      // 거리 단위 km / m
+      const distSeg = ui.segmented([{ value: 'km', label: 'km' }, { value: 'm', label: 'm' }], pst.distUnit, v => {
+        const km = toKm(F.parseNum(pst.dist));
+        pst.distUnit = v;
+        if (km > 0) { pst.dist = F.fix(Math.round(fromKm(km) * 1000) / 1000); distRow.input.setNumber(pst.dist); }
+        pst.save(); calc();
+      });
+      distSeg.style.cssText = 'flex:none;width:96px;margin-left:6px';
+      distRow.querySelector('.field').appendChild(distSeg);
+      const chips = ui.chips(DIST_CHIPS, v => { pst.dist = F.fix(fromKm(v)); distRow.input.setNumber(pst.dist); touch('dist', true); });
+      const timeRow = LC.timeRow('', pst, 'time', () => touch('time', timeRow.seconds() > 0));
       const speedRow = ui.numberRow({ label: '', value: pst.speed, placeholder: '-', decimals: 4, maxDigits: 7, onChange: v => { pst.speed = isNaN(v) ? '' : v; touch('kmh', !isNaN(v) && v > 0); } });
       const unitTag = ui.el('<span class="unit"></span>');
       speedRow.querySelector('.field').appendChild(unitTag);
@@ -101,8 +114,8 @@
         return b;
       }
       const blocks = {
-        dist: block('length', '거리', 'km', '#0A84FF', [distRow, chips]),
-        time: block('clock', '시간', '시간 · 분', '#FF9500', [timeRow]),
+        dist: block('length', '거리', 'km · m', '#0A84FF', [distRow, chips]),
+        time: block('clock', '시간', '시간 · 분 · 초', '#FF9500', [timeRow]),
         kmh: block('speed', '속도', '단위 선택', '#AF52DE', [speedRow, unitChips])
       };
       const res = ui.el('<div></div>');
@@ -144,12 +157,12 @@
         const recent = pst.order.slice(0, 2);
         const target = recent.length === 2 ? ['dist', 'time', 'kmh'].find(k => !recent.includes(k)) : null;
         Object.keys(blocks).forEach(k => blocks[k].classList.toggle('auto', k === target));
-        let d = F.parseNum(pst.dist), sec = timeRow.seconds(), k = curKmh();
+        let d = toKm(F.parseNum(pst.dist)), sec = timeRow.seconds(), k = curKmh();
         if (target === 'kmh') {
           k = d > 0 && sec > 0 ? d / (sec / 3600) : NaN;
           pst.speed = isFinite(k) ? F.fix(round(k / U().f)) : ''; speedRow.input.setNumber(pst.speed);
         }
-        if (target === 'dist') { d = k > 0 && sec > 0 ? k * sec / 3600 : NaN; pst.dist = isFinite(d) ? F.fix(Math.round(d * 1000) / 1000) : ''; distRow.input.setNumber(pst.dist); }
+        if (target === 'dist') { d = k > 0 && sec > 0 ? k * sec / 3600 : NaN; pst.dist = isFinite(d) ? F.fix(Math.round(fromKm(d) * 1000) / 1000) : ''; distRow.input.setNumber(pst.dist); }
         if (target === 'time') { sec = d > 0 && k > 0 ? d / k * 3600 : NaN; timeRow.setSeconds(isFinite(sec) ? sec : 0); }
         pst.save();
 
@@ -170,11 +183,12 @@
           res.innerHTML = card({ kmh: '거리와 시간을', dist: '속도와 시간을', time: '거리와 속도를' }[target] + ' 입력하세요');
           return;
         }
+        const dTxt = x => pst.distUnit === 'm' ? F.fmt(x * 1000, 1) + 'm' : F.fmt(x, 3) + 'km';
         const p = sec / d; // 1km 당 초
         const head = {
-          kmh: { l: F.fmt(d, 3) + 'km를 ' + hms(sec) + '에 이동하면', v: '시속 ' + F.fmt(k, 2) + '<span class="u">km/h</span>' },
-          dist: { l: '시속 ' + F.fmt(k, 2) + 'km로 ' + hms(sec) + ' 동안', v: F.fmt(d, 2) + '<span class="u">km</span>' },
-          time: { l: '시속 ' + F.fmt(k, 2) + 'km로 ' + F.fmt(d, 3) + 'km 이동', v: hms(sec) }
+          kmh: { l: dTxt(d) + '를 ' + hms(sec) + '에 이동하면', v: '시속 ' + F.fmt(k, 2) + '<span class="u">km/h</span>' },
+          dist: { l: '시속 ' + F.fmt(k, 2) + 'km로 ' + hms(sec) + ' 동안', v: (pst.distUnit === 'm' ? F.fmt(d * 1000, 0) + '<span class="u">m</span>' : F.fmt(d, 2) + '<span class="u">km</span>') },
+          time: { l: '시속 ' + F.fmt(k, 2) + 'km로 ' + dTxt(d) + ' 이동', v: hms(sec) }
         }[target];
         res.innerHTML = '<div class="result-card"><div class="result-label">' + head.l + '</div>' +
           '<div class="result-main"' + (target === 'time' ? ' style="font-size:30px"' : '') + '>' + head.v + '</div>' +

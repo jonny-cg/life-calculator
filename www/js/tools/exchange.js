@@ -172,7 +172,7 @@
       function hints() {
         const h = (code, val) => {
           const n = F.parseNum(val);
-          return ui.esc(cur(code).n) + (code === 'krw' && n >= 1 ? ' <span class="kr-amt">' + F.koreanAmount(Math.round(n)) + '</span>' : '');
+          return (code === 'krw' && n >= 1 ? '<span class="kr-amt">' + F.koreanAmount(Math.round(n)) + '</span> ' : '') + ui.esc(cur(code).n);
         };
         g1.querySelector('[data-from-name]').innerHTML = h(st.from, st.amount);
         g2.querySelector('[data-to-name]').innerHTML = h(st.to, st.toAmount);
