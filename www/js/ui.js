@@ -238,7 +238,7 @@
     // 입력값 초기화 버튼 (이 화면에서 쓰는 저장값을 지우고 다시 그림)
     const reset = el('<button class="nav-btn icon-only" data-reset-inputs aria-label="입력값 삭제" title="입력값 삭제">' + LC.icon('reset', { sw: 2.1 }) + '</button>');
     reset.onclick = async () => {
-      if (!(await confirmDialog('새로운 계산을 위하여 입력값들을 지우시겠습니까?', '입력값 삭제', true))) return;
+      if (!(await confirmDialog('새로운 계산을 위하여 입력값들을 지우시겠습니까?', '입력값 삭제'))) return;
       activeStates.forEach(k => LC.store.remove(k));
       clearing = true;                 // 다시 그릴 때 입력칸을 빈칸으로
       if (LC.rerender) LC.rerender();
